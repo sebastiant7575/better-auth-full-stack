@@ -55,6 +55,15 @@ await pool.query(`
     "privateKey" TEXT NOT NULL,
     "createdAt" TIMESTAMP NOT NULL DEFAULT NOW()
   );
+
+  CREATE TABLE IF NOT EXISTS "note" (
+    id TEXT PRIMARY KEY DEFAULT gen_random_uuid(),
+    title TEXT NOT NULL,
+    content TEXT DEFAULT '',
+    "userId" TEXT NOT NULL REFERENCES "user"(id) ON DELETE CASCADE,
+    "createdAt" TIMESTAMP NOT NULL DEFAULT NOW(),
+    "updatedAt" TIMESTAMP NOT NULL DEFAULT NOW()
+  );
 `);
 
 console.log("Database tables ready");

@@ -24,6 +24,12 @@ function RootLayout() {
                 >
                   Dashboard
                 </Link>
+                <Link
+                  to="/notes"
+                  className="text-gray-700 hover:text-gray-900"
+                >
+                  Notes
+                </Link>
                 <button
                   onClick={async () => {
                     await authClient.signOut();
