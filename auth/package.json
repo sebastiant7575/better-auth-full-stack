@@ -4,14 +4,16 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/server.ts",
-    "start": "tsx src/server.ts",
-    "setup": "tsx src/setup.ts"
+    "start": "tsx src/server.ts"
   },
   "dependencies": {
+    "@graphile/simplify-inflection": "^8.0.0-rc.3",
     "better-auth": "^1.2.0",
     "cors": "^2.8.5",
     "express": "^5.1.0",
-    "pg": "^8.13.0"
+    "graphile-migrate": "^2.0.0-rc.2",
+    "pg": "^8.13.0",
+    "postgraphile": "^5.0.0-rc.6"
   },
   "devDependencies": {
     "@types/cors": "^2.8.17",

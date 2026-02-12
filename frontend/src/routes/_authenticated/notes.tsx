@@ -1,40 +1,39 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, useEffect } from "react";
-import { fetchNotes, createNote, deleteNote, type Note } from "~/lib/api";
+import { useState } from "react";
+import { useQuery, useMutation } from "urql";
+import {
+  NotesQuery,
+  CreateNoteMutation,
+  DeleteNoteMutation,
+} from "~/lib/graphql-operations";
 
 export const Route = createFileRoute("/_authenticated/notes")({
   component: NotesPage,
 });
 
 function NotesPage() {
-  const [notes, setNotes] = useState<Note[]>([]);
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
-  const [loading, setLoading] = useState(true);
 
-  const loadNotes = async () => {
-    setLoading(true);
-    const data = await fetchNotes();
-    setNotes(data);
-    setLoading(false);
-  };
+  const [notesResult, reexecuteQuery] = useQuery({ query: NotesQuery });
+  const [, createNote] = useMutation(CreateNoteMutation);
+  const [, deleteNote] = useMutation(DeleteNoteMutation);
 
-  useEffect(() => {
-    loadNotes();
-  }, []);
+  const notes = notesResult.data?.notes?.nodes ?? [];
+  const loading = notesResult.fetching;
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;
-    await createNote(title, content);
+    await createNote({ title, content });
     setTitle("");
     setContent("");
-    loadNotes();
+    reexecuteQuery({ requestPolicy: "network-only" });
   };
 
   const handleDelete = async (id: string) => {
-    await deleteNote(id);
-    loadNotes();
+    await deleteNote({ id });
+    reexecuteQuery({ requestPolicy: "network-only" });
   };
 
   return (
@@ -71,31 +70,42 @@ function NotesPage() {
       {loading ? (
         <p className="text-gray-500">Loading...</p>
       ) : notes.length === 0 ? (
-        <p className="text-gray-500">No notes yet. Create your first one above.</p>
+        <p className="text-gray-500">
+          No notes yet. Create your first one above.
+        </p>
       ) : (
         <div className="space-y-3">
-          {notes.map((note) => (
-            <div
-              key={note.id}
-              className="rounded border border-gray-200 bg-white p-4 flex items-start justify-between gap-4"
-            >
-              <div>
-                <h3 className="font-semibold text-gray-900">{note.title}</h3>
-                {note.content && (
-                  <p className="text-sm text-gray-600 mt-1">{note.content}</p>
-                )}
-                <p className="text-xs text-gray-400 mt-2">
-                  {new Date(note.createdAt).toLocaleString()}
-                </p>
-              </div>
-              <button
-                onClick={() => handleDelete(note.id)}
-                className="text-sm text-red-600 hover:text-red-800 cursor-pointer shrink-0"
+          {notes.map(
+            (note: {
+              id: string;
+              title: string;
+              content: string;
+              createdAt: string;
+            }) => (
+              <div
+                key={note.id}
+                className="rounded border border-gray-200 bg-white p-4 flex items-start justify-between gap-4"
               >
-                Delete
-              </button>
-            </div>
-          ))}
+                <div>
+                  <h3 className="font-semibold text-gray-900">{note.title}</h3>
+                  {note.content && (
+                    <p className="text-sm text-gray-600 mt-1">
+                      {note.content}
+                    </p>
+                  )}
+                  <p className="text-xs text-gray-400 mt-2">
+                    {new Date(note.createdAt).toLocaleString()}
+                  </p>
+                </div>
+                <button
+                  onClick={() => handleDelete(note.id)}
+                  className="text-sm text-red-600 hover:text-red-800 cursor-pointer shrink-0"
+                >
+                  Delete
+                </button>
+              </div>
+            )
+          )}
         </div>
       )}
     </div>
