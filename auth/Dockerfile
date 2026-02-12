@@ -7,4 +7,4 @@ RUN npm install
 
 COPY . .
 
-CMD ["sh", "-c", "npx tsx src/setup.ts && npm start"]
+CMD ["sh", "-c", "npx graphile-migrate migrate && npm start"]
